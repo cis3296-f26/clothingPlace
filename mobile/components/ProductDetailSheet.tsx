@@ -28,13 +28,13 @@ export default function ProductDetailSheet({
 }: ProductDetailSheetProps) {
   const [shown, setShown] = useState<Product | null>(null);
 
-  // Product option selections
+  // Selected product options
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
 
   const progress = useRef(new Animated.Value(0)).current;
 
-  // Wishlist
+  // Wishlist functionality
   const { isSaved, toggle } = useSavedItems();
   const productIsSaved = shown ? isSaved(shown.id) : false;
 
@@ -43,7 +43,39 @@ export default function ProductDetailSheet({
     toggle(toSavedProduct(shown));
   };
 
-  // Open and close the product pop-up
+  // Inventory for each size/color combination
+  const variants = shown?.variants ?? [];
+  const hasStockData = variants.length > 0;
+
+  // A size is available when at least one matching variant
+  // has stock. If a color is selected, only check that color.
+  const isSizeAvailable = (size: string): boolean => {
+    if (!hasStockData) return true;
+
+    return variants.some(
+      (variant) =>
+        variant.size === size &&
+        (selectedColor === null ||
+          variant.color === selectedColor) &&
+        variant.stock_qty > 0
+    );
+  };
+
+  // A color is available when at least one matching variant
+  // has stock. If a size is selected, only check that size.
+  const isColorAvailable = (color: string): boolean => {
+    if (!hasStockData) return true;
+
+    return variants.some(
+      (variant) =>
+        variant.color === color &&
+        (selectedSize === null ||
+          variant.size === selectedSize) &&
+        variant.stock_qty > 0
+    );
+  };
+
+  // Open and close animation
   useEffect(() => {
     if (product) {
       setShown(product);
@@ -58,7 +90,7 @@ export default function ProductDetailSheet({
     }
   }, [product]);
 
-  // Animate in and reset selections for each product
+  // Reset selections whenever a different product opens
   useEffect(() => {
     if (shown && product) {
       setSelectedSize(null);
@@ -95,7 +127,8 @@ export default function ProductDetailSheet({
   const hasSizes = Boolean(shown?.sizes?.length);
   const hasColors = Boolean(shown?.colors?.length);
 
-  const hasSelection = selectedSize !== null || selectedColor !== null;
+  const hasSelection =
+    selectedSize !== null || selectedColor !== null;
 
   return (
     <Modal
@@ -127,7 +160,10 @@ export default function ProductDetailSheet({
               styles.card,
               {
                 opacity: fade,
-                transform: [{ translateY: lift }, { scale }],
+                transform: [
+                  { translateY: lift },
+                  { scale },
+                ],
               },
             ]}
           >
@@ -154,7 +190,7 @@ export default function ProductDetailSheet({
                   {shown.name}
                 </Text>
 
-                {/* Vendor */}
+                {/* Vendor Information */}
                 <Text style={styles.vendor}>
                   {shown.vendorName}
                   {' \u00B7 '}
@@ -179,7 +215,7 @@ export default function ProductDetailSheet({
                   </View>
                 )}
 
-                {/* Interactive Size Selection */}
+                {/* Size Selection */}
                 {hasSizes && (
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>
@@ -188,24 +224,44 @@ export default function ProductDetailSheet({
 
                     <View style={styles.optionsRow}>
                       {shown.sizes?.map((size) => {
-                        const selected = selectedSize === size;
+                        const selected =
+                          selectedSize === size;
+
+                        const available =
+                          isSizeAvailable(size);
 
                         return (
                           <Pressable
                             key={size}
-                            onPress={() => setSelectedSize(size)}
+                            onPress={() =>
+                              setSelectedSize(size)
+                            }
+                            disabled={!available}
                             style={[
                               styles.sizeChip,
-                              selected && styles.optionSelected,
+                              selected &&
+                                styles.optionSelected,
+                              !available &&
+                                styles.optionDisabled,
                             ]}
                             accessibilityRole="button"
-                            accessibilityLabel={`Select size ${size}`}
-                            accessibilityState={{ selected }}
+                            accessibilityLabel={
+                              available
+                                ? `Select size ${size}`
+                                : `Size ${size}, sold out`
+                            }
+                            accessibilityState={{
+                              selected,
+                              disabled: !available,
+                            }}
                           >
                             <Text
                               style={[
                                 styles.sizeText,
-                                selected && styles.optionTextSelected,
+                                selected &&
+                                  styles.optionTextSelected,
+                                !available &&
+                                  styles.optionTextDisabled,
                               ]}
                             >
                               {size}
@@ -217,7 +273,7 @@ export default function ProductDetailSheet({
                   </View>
                 )}
 
-                {/* Interactive Color Selection */}
+                {/* Color Selection */}
                 {hasColors && (
                   <View style={styles.section}>
                     <Text style={styles.sectionTitle}>
@@ -226,24 +282,44 @@ export default function ProductDetailSheet({
 
                     <View style={styles.optionsRow}>
                       {shown.colors?.map((color) => {
-                        const selected = selectedColor === color;
+                        const selected =
+                          selectedColor === color;
+
+                        const available =
+                          isColorAvailable(color);
 
                         return (
                           <Pressable
                             key={color}
-                            onPress={() => setSelectedColor(color)}
+                            onPress={() =>
+                              setSelectedColor(color)
+                            }
+                            disabled={!available}
                             style={[
                               styles.colorChip,
-                              selected && styles.optionSelected,
+                              selected &&
+                                styles.optionSelected,
+                              !available &&
+                                styles.optionDisabled,
                             ]}
                             accessibilityRole="button"
-                            accessibilityLabel={`Select color ${color}`}
-                            accessibilityState={{ selected }}
+                            accessibilityLabel={
+                              available
+                                ? `Select color ${color}`
+                                : `Color ${color}, sold out`
+                            }
+                            accessibilityState={{
+                              selected,
+                              disabled: !available,
+                            }}
                           >
                             <Text
                               style={[
                                 styles.colorText,
-                                selected && styles.optionTextSelected,
+                                selected &&
+                                  styles.optionTextSelected,
+                                !available &&
+                                  styles.optionTextDisabled,
                               ]}
                             >
                               {color}
@@ -255,26 +331,48 @@ export default function ProductDetailSheet({
                   </View>
                 )}
 
-                {/* Selection Summary */}
+                {/* Inventory Explanation */}
+                {hasStockData &&
+                  (hasSizes || hasColors) && (
+                    <Text style={styles.stockNote}>
+                      Gray, crossed-out options are
+                      unavailable for your current
+                      selection.
+                    </Text>
+                  )}
+
+                {/* Selected Options Summary */}
                 {hasSelection && (
                   <View style={styles.selectionCard}>
-                    <Text style={styles.selectionHeading}>
+                    <Text
+                      style={styles.selectionHeading}
+                    >
                       Your Selection
                     </Text>
 
                     {hasSizes && (
-                      <Text style={styles.selectionText}>
-                        Size: {selectedSize || 'Not selected'}
+                      <Text
+                        style={styles.selectionText}
+                      >
+                        Size:{' '}
+                        {selectedSize ||
+                          'Not selected'}
                       </Text>
                     )}
 
                     {hasColors && (
-                      <Text style={styles.selectionText}>
-                        Color: {selectedColor || 'Not selected'}
+                      <Text
+                        style={styles.selectionText}
+                      >
+                        Color:{' '}
+                        {selectedColor ||
+                          'Not selected'}
                       </Text>
                     )}
 
-                    <Text style={styles.selectionNote}>
+                    <Text
+                      style={styles.selectionNote}
+                    >
                       Selections are for preview only.
                     </Text>
                   </View>
@@ -289,8 +387,13 @@ export default function ProductDetailSheet({
 
                     <View style={styles.optionsRow}>
                       {shown.styleTags.map((tag) => (
-                        <View key={tag} style={styles.styleChip}>
-                          <Text style={styles.styleText}>
+                        <View
+                          key={tag}
+                          style={styles.styleChip}
+                        >
+                          <Text
+                            style={styles.styleText}
+                          >
                             {tag}
                           </Text>
                         </View>
@@ -299,11 +402,12 @@ export default function ProductDetailSheet({
                   </View>
                 )}
 
-                {/* Wishlist Button */}
+                {/* Wishlist */}
                 <Pressable
                   style={[
                     styles.wishlistButton,
-                    productIsSaved && styles.savedButton,
+                    productIsSaved &&
+                      styles.savedButton,
                   ]}
                   onPress={handleWishlist}
                   accessibilityRole="button"
@@ -316,16 +420,20 @@ export default function ProductDetailSheet({
                   <Text
                     style={[
                       styles.heartIcon,
-                      productIsSaved && styles.savedHeart,
+                      productIsSaved &&
+                        styles.savedHeart,
                     ]}
                   >
-                    {productIsSaved ? '\u2665' : '\u2661'}
+                    {productIsSaved
+                      ? '\u2665'
+                      : '\u2661'}
                   </Text>
 
                   <Text
                     style={[
                       styles.wishlistText,
-                      productIsSaved && styles.savedText,
+                      productIsSaved &&
+                        styles.savedText,
                     ]}
                   >
                     {productIsSaved
@@ -341,7 +449,8 @@ export default function ProductDetailSheet({
               onPress={onClose}
               style={({ pressed }) => [
                 styles.closeButton,
-                pressed && styles.closeButtonPressed,
+                pressed &&
+                  styles.closeButtonPressed,
               ]}
               hitSlop={8}
               accessibilityRole="button"
@@ -386,11 +495,14 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: '#ffffff',
+    backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOpacity: 0.3,
     shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
+    shadowOffset: {
+      width: 0,
+      height: 12,
+    },
     elevation: 12,
   },
 
@@ -504,6 +616,25 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 
+  // Sold-out option styling
+  optionDisabled: {
+    backgroundColor: '#f0f0f0',
+    borderColor: '#e0e0e0',
+    opacity: 0.6,
+  },
+
+  optionTextDisabled: {
+    color: '#999',
+    textDecorationLine: 'line-through',
+  },
+
+  stockNote: {
+    fontSize: 12,
+    color: '#888',
+    lineHeight: 18,
+    marginTop: 12,
+  },
+
   selectionCard: {
     marginTop: 20,
     padding: 16,
@@ -589,7 +720,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    backgroundColor:
+      'rgba(255, 255, 255, 0.92)',
   },
 
   closeButtonPressed: {
