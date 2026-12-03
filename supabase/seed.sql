@@ -118,4 +118,40 @@ from (values
   ('Handmade',    'handmade')
 ) as s (name, slug);
 
+-- Stores: owner_email must be a vendor account from above.
+
+insert into public.vendors (id, owner_id, name, slug, bio, neighborhood, lat, lng)
+select
+  md5('vendor:' || v.slug)::uuid,
+  md5('user:' || v.owner_email)::uuid,
+  v.name,
+  v.slug,
+  v.bio,
+  v.neighborhood,
+  v.lat,
+  v.lng
+from (values
+  ('fishtown-thread', 'jordan.reyes@example.com', 'Fishtown Thread Co.', 'Fishtown',
+   'I rework vintage denim and canvas out of a spare room on Frankford Ave, mostly one jacket at a time.',
+   39.9740, -75.1300),
+  ('priya-basics', 'priya.raman@example.com', 'Priya Basics', 'South Philadelphia',
+   'Everyday basics and soft workwear, cut in small runs so I can actually keep the sizes in stock.',
+   39.9330, -75.1670),
+  ('manayunk-minimal', 'theo.brandt@example.com', 'Manayunk Minimal', 'Manayunk',
+   'Neutral pieces I wear myself, made in short runs with mills I can visit in person.',
+   40.0260, -75.2230),
+  ('south-street-basics', 'nadia.okafor@example.com', 'South Street Basics', 'Queen Village',
+   'Heavyweight tees and fleece for people who live in the same three hoodies all winter.',
+   39.9410, -75.1490),
+  ('cedar-park-cloth', 'ellis.marchetti@example.com', 'Cedar Park Cloth', 'Cedar Park',
+   'Small-batch hand-dyeing from my kitchen. Every piece comes out a little different and that is the point.',
+   39.9540, -75.2320),
+  ('northern-liberties-denim', 'ruth.delgado@example.com', 'Northern Liberties Denim', 'Northern Liberties',
+   'Denim only. I fit everything on real people and keep the same five cuts for years at a time.',
+   39.9620, -75.1400),
+  ('temple-professional', 'simone.whitaker@example.com', 'Temple Professional Wear', 'Temple University',
+   'Interview-ready pieces for students who need one good blazer and a shirt that survives a full day on campus.',
+   39.9812, -75.1554)
+) as v (slug, owner_email, name, neighborhood, bio, lat, lng);
+
 commit;
