@@ -38,9 +38,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // No storage bucket yet, so no resolver: every product gets the placeholder
+      // Seeded rows store a full image URL; anything else falls back to the placeholder
+      const resolveImage = (path: string) => (/^https?:\/\//.test(path) ? path : '');
+
       const mapped = result.rows
-        .map((row) => mapCatalogRow(row))
+        .map((row) => mapCatalogRow(row, resolveImage))
         .filter((product): product is CatalogProduct => product !== null);
 
       setProducts(toFeedProducts(mapped));
