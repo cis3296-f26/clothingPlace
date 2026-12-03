@@ -358,4 +358,28 @@ select distinct
 from _spec s
 cross join lateral unnest(s.tags) as t (tag);
 
+-- Shoppers: style tags stand in for a completed quiz, and weight marks their favorite.
+
+update public.profiles set style_quiz_completed = true
+where role = 'shopper';
+
+insert into public.profile_style_tags (profile_id, style_tag_id, weight)
+select
+  md5('user:' || s.email)::uuid,
+  md5('style:' || s.tag)::uuid,
+  s.weight
+from (values
+  ('maya.chen@example.com',        'streetwear', 3),
+  ('maya.chen@example.com',        'vintage',    2),
+  ('maya.chen@example.com',        'y2k',        1),
+  ('denise.whitfield@example.com', 'minimalist', 3),
+  ('denise.whitfield@example.com', 'preppy',     2),
+  ('andre.boateng@example.com',    'minimalist', 3),
+  ('andre.boateng@example.com',    'workwear',   2),
+  ('andre.boateng@example.com',    'techwear',   1),
+  ('marcus.ellis@example.com',     'streetwear', 3),
+  ('marcus.ellis@example.com',     'vintage',    2),
+  ('marcus.ellis@example.com',     'handmade',   1)
+) as s (email, tag, weight);
+
 commit;
