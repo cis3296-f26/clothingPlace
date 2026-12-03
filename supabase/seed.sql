@@ -51,7 +51,7 @@ from (values
   ('nadia.okafor@example.com',    'Nadia Okafor',     'vendor',  timestamptz '2025-10-11 13:40:00+00'),
   ('ellis.marchetti@example.com', 'Ellis Marchetti',  'vendor',  timestamptz '2025-12-05 20:05:00+00'),
   ('ruth.delgado@example.com',    'Ruth Delgado',     'vendor',  timestamptz '2026-02-14 12:25:00+00'),
-  ('kwame.osei@example.com',      'Kwame Osei',       'vendor',  timestamptz '2026-04-02 18:50:00+00')
+  ('simone.whitaker@example.com', 'Simone Whitaker',  'vendor',  timestamptz '2026-04-02 18:50:00+00')
 ) as u (email, display_name, role, joined_at);
 
 -- No identity row, no app sign-in.
