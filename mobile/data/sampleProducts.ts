@@ -4,6 +4,8 @@
 // Prices are stored in cents
 //
 
+import type { CatalogVariant } from './catalogTypes';
+
 export type Product = {
   id: string;
   name: string;
@@ -23,6 +25,10 @@ export type Product = {
   description?: string;
   sizes?: string[];
   colors?: string[];
+
+  // Optional inventory information for each size/color combination.
+  // When absent, stock availability is unknown.
+  variants?: CatalogVariant[];
 };
 
 // Builds a photo link sized for the product cards
@@ -57,7 +63,77 @@ export const sampleProducts: Product[] = [
     description:
       'A comfortable oversized graphic T-shirt designed for a relaxed streetwear look. Easy to pair with jeans, shorts, or cargo pants.',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    colors: ['Black', 'White'],
+    colors: ['Black', 'White', 'Red'],
+
+    // DEMO INVENTORY — not real vendor stock
+    variants: [
+      {
+        size: 'S',
+        color: 'Black',
+        price_cents: 3200,
+        stock_qty: 5,
+      },
+      {
+        size: 'S',
+        color: 'White',
+        price_cents: 3200,
+        stock_qty: 2,
+      },
+      {
+        size: 'M',
+        color: 'Black',
+        price_cents: 3200,
+        stock_qty: 0,
+      },
+      {
+        size: 'M',
+        color: 'White',
+        price_cents: 3200,
+        stock_qty: 3,
+      },
+      {
+        size: 'L',
+        color: 'Black',
+        price_cents: 3200,
+        stock_qty: 4,
+      },
+      {
+        size: 'L',
+        color: 'White',
+        price_cents: 3200,
+        stock_qty: 1,
+      },
+      {
+        size: 'XL',
+        color: 'Black',
+        price_cents: 3200,
+        stock_qty: 1,
+      },
+      {
+        size: 'XL',
+        color: 'White',
+        price_cents: 3200,
+        stock_qty: 0,
+      },
+      {
+        size: 'XXL',
+        color: 'Black',
+        price_cents: 3200,
+        stock_qty: 0,
+      },
+      {
+        size: 'XXL',
+        color: 'White',
+        price_cents: 3200,
+        stock_qty: 0,
+      },
+      {
+        size: 'M',
+        color: 'Red',
+        price_cents: 3200,
+        stock_qty: 0,
+      },
+    ],
   },
   {
     id: '3',
