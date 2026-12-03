@@ -270,7 +270,7 @@ insert into _spec values
    8200, '{S,M,L,XL}', '{Oatmeal,Rust}', '{handmade,boho}', '{1516762689617-e1cffcef479d}'),
   ('clay-dyed-maxi-skirt', 'cedar-park-cloth', 'dresses', 'Clay-Dyed Maxi Skirt',
    'Cotton voile dyed to a warm clay, with a hem that moves when you walk.',
-   6200, '{XS,S,M,L}', '{Clay,Sand}', '{boho,handmade}', '{1523381210434-271e8be1f52b}'),
+   6200, '{XS,S,M,L}', '{Clay,Sand}', '{boho,handmade}', '{1583743814966-8936f5b7be1a}'),
 
   ('straight-leg-denim', 'northern-liberties-denim', 'bottoms', 'Straight-Leg Denim Jeans',
    'Rigid denim with a straight leg from hip to hem. Breaks in fast and stays there.',
