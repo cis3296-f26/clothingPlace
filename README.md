@@ -180,4 +180,3 @@ lets quiz answers be compared to products.
 
 - [ProjectProposal.md](ProjectProposal.md) — problem and intended users
 - [Personas.md](Personas.md) — the people the demo data is modelled on
-- [DesignStyleGuide.md](DesignStyleGuide.md) — visual conventions
