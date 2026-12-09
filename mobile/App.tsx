@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {
   SafeAreaProvider,
@@ -50,78 +50,82 @@ function ClothingPlaceApp() {
   const showProducts =
     activeTab === 'Home' || activeTab === 'Discover';
 
+  const isWeb = Platform.OS === 'web';
+
   return (
-    <SafeAreaView
-      style={styles.container}
-      edges={['top', 'left', 'right']}
-    >
-      <StatusBar style="auto" />
+    <View style={isWeb ? styles.webBackdrop : styles.nativeRoot}>
+      <SafeAreaView
+        style={[styles.container, isWeb && styles.webShell]}
+        edges={['top', 'left', 'right']}
+      >
+        <StatusBar style="auto" />
 
-      {showProducts && (
-        <>
-          <View style={styles.header}>
-            <Text style={styles.title}>ClothingPlace</Text>
+        {showProducts && (
+          <>
+            <View style={styles.header}>
+              <Text style={styles.title}>ClothingPlace</Text>
 
-            <Text style={styles.subtitle}>
-              {activeTab === 'Discover'
-                ? 'Discover independent clothing brands'
-                : 'Find your next outfit'}
-            </Text>
+              <Text style={styles.subtitle}>
+                {activeTab === 'Discover'
+                  ? 'Discover independent clothing brands'
+                  : 'Find your next outfit'}
+              </Text>
 
-            <SearchBar
-              value={query}
-              onChangeText={setQuery}
-              containerStyle={styles.searchBar}
+              <SearchBar
+                value={query}
+                onChangeText={setQuery}
+                containerStyle={styles.searchBar}
+              />
+            </View>
+
+            <ProductFeed
+              query={query}
+              onSelectProduct={setSelectedProduct}
+              bottomPadding={feedBottomPadding}
+            />
+          </>
+        )}
+
+        {activeTab === 'Wishlist' && (
+          <View style={styles.screenContent}>
+            <SavedItemsScreen
+              onBrowse={() => setActiveTab('Discover')}
+              onOpenProduct={openProduct}
+              bottomPadding={feedBottomPadding}
             />
           </View>
+        )}
 
-          <ProductFeed
-            query={query}
-            onSelectProduct={setSelectedProduct}
-            bottomPadding={feedBottomPadding}
-          />
-        </>
-      )}
+        {activeTab === 'Profile' && (
+          <View style={styles.screenContent}>
+            <BuyerVendorProfileScreen
+              onOpenWishlist={() => setActiveTab('Wishlist')}
+              onOpenProduct={openProduct}
+              bottomPadding={feedBottomPadding}
+            />
+          </View>
+        )}
 
-      {activeTab === 'Wishlist' && (
-        <View style={styles.screenContent}>
-          <SavedItemsScreen
-            onBrowse={() => setActiveTab('Discover')}
-            onOpenProduct={openProduct}
-            bottomPadding={feedBottomPadding}
-          />
-        </View>
-      )}
-
-      {activeTab === 'Profile' && (
-        <View style={styles.screenContent}>
-          <BuyerVendorProfileScreen
-            onOpenWishlist={() => setActiveTab('Wishlist')}
-            onOpenProduct={openProduct}
-            bottomPadding={feedBottomPadding}
+        {/* Floating navigation bar */}
+        <View
+          style={[
+            styles.navDock,
+            { bottom: navBottom },
+          ]}
+        >
+          <Navbar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
           />
         </View>
-      )}
 
-      {/* Floating navigation bar */}
-      <View
-        style={[
-          styles.navDock,
-          { bottom: navBottom },
-        ]}
-      >
-        <Navbar
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
+        {/* Product details and Wishlist button */}
+        <ProductDetailSheet
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
         />
-      </View>
-
-      {/* Product details and Wishlist button */}
-      <ProductDetailSheet
-        product={selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-      />
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -143,9 +147,31 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  nativeRoot: {
+    flex: 1,
+  },
+
+  webBackdrop: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    alignItems: 'center',
+  },
+
   container: {
     flex: 1,
     backgroundColor: '#ffffff',
+  },
+
+  webShell: {
+    width: '100%',
+    maxWidth: 480,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: '#e5e5e5',
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 0 },
   },
 
   header: {

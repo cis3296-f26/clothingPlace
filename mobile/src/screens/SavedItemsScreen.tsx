@@ -5,6 +5,7 @@ import {
   Alert,
   FlatList,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -54,6 +55,13 @@ export default function SavedItemsScreen({
 
   // Ask before removing an item from the Wishlist.
   const confirmRemove = (productId: string, productName: string) => {
+    if (Platform.OS === 'web') {
+      if (typeof window === 'undefined' || window.confirm(`Remove ${productName} from your wishlist?`)) {
+        remove(productId);
+      }
+      return;
+    }
+
     Alert.alert(
       'Remove from Wishlist?',
       `Are you sure you want to remove ${productName}?`,

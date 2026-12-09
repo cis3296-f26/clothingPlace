@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -45,6 +44,7 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
   const [brandName, setBrandName] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   // The "upload a product" popup
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -127,12 +127,11 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
     const city = location.trim();
 
     if (!name || !bio || !city) {
-      Alert.alert(
-        'Missing information',
-        'Please complete all three fields to continue.'
-      );
+      setFormError('Please complete all three fields to continue.');
       return;
     }
+
+    setFormError(null);
 
     const updatedVendor: VendorProfile = {
       brandName: name,
@@ -152,11 +151,7 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
       setEditing(false);
     } catch (error) {
       console.warn('Could not save vendor profile:', error);
-
-      Alert.alert(
-        'Unable to save',
-        'Please try saving your vendor profile again.'
-      );
+      setFormError('Unable to save your vendor profile. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -168,10 +163,12 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
     setBrandName(vendor.brandName);
     setDescription(vendor.description);
     setLocation(vendor.location);
+    setFormError(null);
     setEditing(true);
   };
 
   const cancelEditing = () => {
+    setFormError(null);
     setEditing(false);
   };
 
@@ -215,7 +212,10 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
           <TextInput
             style={styles.input}
             value={brandName}
-            onChangeText={setBrandName}
+            onChangeText={(text) => {
+              setBrandName(text);
+              if (formError) setFormError(null);
+            }}
             placeholder="e.g. Urban Threads"
             placeholderTextColor="#888888"
             maxLength={60}
@@ -227,7 +227,10 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
           <TextInput
             style={[styles.input, styles.textArea]}
             value={description}
-            onChangeText={setDescription}
+            onChangeText={(text) => {
+              setDescription(text);
+              if (formError) setFormError(null);
+            }}
             placeholder="Tell shoppers about your brand..."
             placeholderTextColor="#888888"
             multiline
@@ -240,13 +243,22 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
           <TextInput
             style={styles.input}
             value={location}
-            onChangeText={setLocation}
+            onChangeText={(text) => {
+              setLocation(text);
+              if (formError) setFormError(null);
+            }}
             placeholder="e.g. Philadelphia, PA"
             placeholderTextColor="#888888"
             autoCapitalize="words"
             maxLength={80}
             accessibilityLabel="Brand location"
           />
+
+          {formError && (
+            <View style={styles.formError} accessibilityRole="alert">
+              <Text style={styles.formErrorText}>{formError}</Text>
+            </View>
+          )}
 
           <Pressable
             style={[
@@ -458,9 +470,9 @@ export default function VendorProfileScreen({ bottomPadding = 20 }: Props) {
           Keep Growing Your Brand
         </Text>
         <Text style={styles.infoBody}>
-          Product uploads, order tracking, and sales
-          management can be connected as ClothingPlace
-          expands its marketplace features.
+          Order tracking, sales analytics, and cloud catalog
+          sync can be connected as ClothingPlace expands its
+          marketplace features.
         </Text>
       </View>
 
@@ -735,6 +747,21 @@ const styles = StyleSheet.create({
   },
   textArea: {
     minHeight: 112,
+  },
+  formError: {
+    marginTop: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: '#fff0f2',
+    borderWidth: 1,
+    borderColor: '#f5c2c7',
+  },
+  formErrorText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#b42318',
+    lineHeight: 18,
   },
   primaryButton: {
     backgroundColor: '#111111',

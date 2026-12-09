@@ -279,8 +279,8 @@ export default function VendorPopupCard({
             <Text style={styles.eyebrow}>New listing</Text>
             <Text style={styles.title}>Upload a product</Text>
             <Text style={styles.subtitle}>
-              Add a photo and the details shoppers need. It appears in the
-              feed as soon as you publish.
+              Add a photo and the details shoppers need. Published listings
+              appear on your Vendor Dashboard.
             </Text>
           </View>
 

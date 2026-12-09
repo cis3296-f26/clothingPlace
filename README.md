@@ -1,18 +1,42 @@
 # clothingPlace
 
 A marketplace for discovering independent clothing brands in Philadelphia, built
-with Expo and Supabase.
+with Expo, React Native, and Supabase.
 
-Shoppers set up a style profile through a short quiz, browse a feed of local
-brands, filter by size and price, save what they like, and open a product's
-sizes and colors. Vendors get a profile and can publish listings.
+Shoppers browse a live catalog of local brands, search by item, brand, style, or
+neighborhood, inspect a product's available sizes and colors (with sold-out
+options disabled), save favorites to a wishlist, set up a style profile through
+a 6-step quiz, and switch into Vendor mode to create a brand profile and publish
+listings.
+
+## Live Release
+
+- **Web App:** <https://clothingplace.vercel.app>
+- **Login:** Not required — the app opens directly in demo mode.
+
+### How to use
+
+1. **Browse & Search (`Home` / `Discover`):** Scroll the featured row and full
+   catalog of 47 Philadelphia brand listings, or use the search bar to filter by
+   item name, brand, neighborhood, category, or style tag.
+2. **Product Details & Wishlist:** Tap any product card to view details, select
+   available sizes and colors (sold-out combinations are disabled and crossed
+   out), and tap **Save to Wishlist**. Open the **Wishlist** tab to revisit or
+   remove saved items.
+3. **Buyer Profile & Style Quiz (`Profile` -> `Buyer`):** Edit your display
+   name, preferred neighborhood, profile photo (camera/webcam or photo library),
+   and style tags, or tap **Take style quiz** to complete the 6-step style quiz.
+4. **Vendor Dashboard (`Profile` -> `Vendor`):** Switch to **Vendor** mode at
+   the top of the Profile tab to create a brand profile and tap **Add a Product**
+   to photograph and publish a listing to your dashboard.
 
 ## Stack
 
 | | |
 | --- | --- |
-| App | Expo SDK 58, React Native 0.88, TypeScript |
-| Backend | Supabase (Postgres, Auth, REST) |
+| App | Expo SDK 58, React Native 0.88, React Native Web, TypeScript |
+| Backend | Supabase (Postgres, REST) |
+| Hosting | Vercel (web build) |
 | Local DB | Docker via the Supabase CLI |
 
 ## Requirements
@@ -63,7 +87,9 @@ the same Wi-Fi.
 ## Demo data
 
 The seed creates 7 Philadelphia brands, 47 products, and 394 size and color
-variants. Every account uses the password `password123`.
+variants. The app itself runs directly in demo mode with no login screen; the
+accounts below are seeded into Supabase Postgres for database/Studio reference
+(password `password123`).
 
 | Email | Role |
 | --- | --- |
@@ -136,15 +162,18 @@ lets quiz answers be compared to products.
 
 ## Known limitations
 
-- Saved items, profile, quiz answers, and vendor listings are device-local, so
-  they do not follow a user across devices.
-- "Recommended for your style" shows the first five products rather than ranking
-  by the shopper's style tags. The quiz already produces the input for it.
-- No row-level-security policies, so the anon key can read and write every table.
+- Saved items, shopper profile, style quiz answers, and vendor listings are
+  stored locally on the device (`AsyncStorage`), so they do not sync across
+  devices. Vendor listings appear in the Vendor Dashboard rather than the shared
+  catalog feed.
+- User authentication, in-app cart, and checkout are not implemented in this
+  release (size/color selections are preview-only, and vendor orders/sales are
+  placeholders).
+- The featured row at the top of the feed displays the first five catalog
+  products rather than ranking by the shopper's style quiz tags.
+- No row-level-security policies are configured on the demo catalog tables.
 - Product photos are Unsplash URLs stored in `product_images.storage_path`. The
   schema intends those columns to hold Storage keys, so this is a demo shortcut.
-- The seed runs against a local database only. Point `EXPO_PUBLIC_SUPABASE_URL`
-  at a cloud project and it will show whatever that project already contains.
 
 ## More context
 

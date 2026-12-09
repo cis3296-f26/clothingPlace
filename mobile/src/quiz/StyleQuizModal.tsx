@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useProfile } from '../profile/ProfileContext';
 import { canAdvance, profileToAnswers, toggleOption } from './quizLogic';
@@ -47,7 +47,8 @@ export default function StyleQuizModal() {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={closeQuiz}>
       <SafeAreaProvider>
-        <SafeAreaView style={styles.sheet} edges={['top', 'bottom']}>
+        <View style={Platform.OS === 'web' ? styles.webBackdrop : styles.nativeRoot}>
+          <SafeAreaView style={[styles.sheet, Platform.OS === 'web' && styles.webSheet]} edges={['top', 'bottom']}>
           {step === INTRO && <Intro onStart={() => setStep(0)} onSkip={closeQuiz} />}
 
           {question && (
@@ -96,7 +97,8 @@ export default function StyleQuizModal() {
           )}
 
           {step === DONE && <Summary answers={answers} onDone={closeQuiz} />}
-        </SafeAreaView>
+          </SafeAreaView>
+        </View>
       </SafeAreaProvider>
     </Modal>
   );
@@ -108,8 +110,8 @@ function Intro({ onStart, onSkip }: { onStart: () => void; onSkip: () => void })
       <Text style={styles.eyebrow}>STYLE QUIZ</Text>
       <Text style={styles.bigTitle}>Let's find your style</Text>
       <Text style={styles.bodyText}>
-        Answer {TOTAL} quick questions and we'll point you to local brands that fit how you dress. Takes about a
-        minute.
+        Answer {TOTAL} quick questions to set up your style profile and save your sizing and budget preferences. Takes
+        about a minute.
       </Text>
       <Pressable style={[styles.primaryBtn, styles.wide]} onPress={onStart} accessibilityRole="button">
         <Text style={styles.primaryText}>Start</Text>
@@ -229,7 +231,16 @@ const MUTED = '#666666';
 const LINE = '#e5e5e5';
 
 const styles = StyleSheet.create({
+  nativeRoot: { flex: 1 },
+  webBackdrop: { flex: 1, backgroundColor: '#f5f5f5', alignItems: 'center' },
   sheet: { flex: 1, backgroundColor: '#ffffff' },
+  webSheet: {
+    width: '100%',
+    maxWidth: 480,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: '#e5e5e5',
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',

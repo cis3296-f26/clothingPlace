@@ -94,7 +94,7 @@ export default function ProductFeed({
         <View>
           {recommended.length > 0 && (
             <>
-              <Text style={styles.recHeading}>Recommended for your style</Text>
+              <Text style={styles.recHeading}>Featured from local brands</Text>
               <FlatList
                 data={recommended}
                 keyExtractor={(p) => p.id}

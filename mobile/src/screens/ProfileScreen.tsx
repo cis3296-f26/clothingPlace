@@ -292,7 +292,7 @@ export default function ProfileScreen({ onOpenWishlist, onOpenProduct, bottomPad
           </Pressable>
         </View>
         <Text style={styles.sectionSubtitle}>
-          Pick the styles you like and we'll use them to recommend clothing from local brands.
+          Pick the styles you like to personalize your shopper profile.
         </Text>
         <View style={styles.chipWrap}>
           {styleOptions.map((tag) => {
