@@ -12,6 +12,7 @@ listings.
 ## Live Release
 
 - **Web App:** <https://clothingplace.vercel.app>
+- **Demo Video (30s):** [Watch `clothingplace-promo-30s.mp4`](https://github.com/cis3296-f26/clothingPlace/releases/download/v1.0.1/clothingplace-promo-30s.mp4)
 - **Login:** Not required — the app opens directly in demo mode.
 
 ### How to use
