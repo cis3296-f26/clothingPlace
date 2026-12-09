@@ -19,10 +19,11 @@ listings.
 > policies (requiring a paid Apple Developer account and TestFlight/App Store
 > review for standalone `.ipa` distribution), an installable iOS binary cannot
 > be run on an end-user device without a local development environment (Xcode /
-> Expo Go). Because ClothingPlace is built with Expo and React Native Web, the
-> same application is deployed live at <https://clothingplace.vercel.app> so any
-> end user can access and use every implemented feature directly in a desktop or
-> mobile browser with no setup required.
+> Expo Go). For this reason, we deliberately chose Expo and React Native for
+> cross-platform compatibility—allowing us to deliver the same application as a
+> live web release at <https://clothingplace.vercel.app> so any end user can
+> access and use every implemented feature directly in a desktop or mobile
+> browser with no setup required.
 
 ### How to use
 
