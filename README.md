@@ -15,6 +15,15 @@ listings.
 - **Demo Video (30s):** [Watch `clothingplace-promo-30s.mp4`](https://github.com/cis3296-f26/clothingPlace/releases/download/v1.0.1/clothingplace-promo-30s.mp4)
 - **Login:** Not required — the app opens directly in demo mode.
 
+> **Note on iOS distribution:** Due to Apple's App Store and code-signing
+> policies (requiring a paid Apple Developer account and TestFlight/App Store
+> review for standalone `.ipa` distribution), an installable iOS binary cannot
+> be run on an end-user device without a local development environment (Xcode /
+> Expo Go). Because ClothingPlace is built with Expo and React Native Web, the
+> same application is deployed live at <https://clothingplace.vercel.app> so any
+> end user can access and use every implemented feature directly in a desktop or
+> mobile browser with no setup required.
+
 ### How to use
 
 1. **Browse & Search (`Home` / `Discover`):** Scroll the featured row and full
